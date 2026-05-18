@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>컴투스프로야구 2026 — 6월 (12.3.0) 예상 이슈 리스트</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: #FAFAFA;
+    color: #212121;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  /* header */
+  header.main {
+    border-bottom: 2px solid #212121;
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+  }
+  header.main h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  header.main .subtitle {
+    margin: 4px 0 12px;
+    color: #555;
+    font-size: 14px;
+  }
+  header.main .meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #666;
+  }
+  header.main .meta strong { color: #212121; }
+  /* overview / filters */
+  section.overview {
+    background: #fff;
+    border: 1px solid #E0E0E0;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 28px;
+  }
+  .stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed #E0E0E0;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #F5F5F5;
+  }
+  .stat-pill .num { font-size: 15px; font-weight: 800; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-size: 13px; color: #666; font-weight: 600; }
+  .filter-btn {
+    border: 1px solid #BDBDBD;
+    background: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    color: #424242;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { background: #F5F5F5; }
+  .filter-btn.active {
+    background: #212121;
+    color: #fff;
+    border-color: #212121;
+  }
+  .card-select {
+    border: 1px solid #BDBDBD;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    font-family: inherit;
+    max-width: 260px;
+  }
+  /* issues section */
+  #issues { display: flex; flex-direction: column; gap: 18px; }
+  article.issue {
+    background: #fff;
+    border: 1px solid #E0E0E0;
+    border-left: 5px solid var(--risk-color);
+    border-radius: 8px;
+    padding: 18px 22px;
+    transition: box-shadow 0.15s;
+  }
+  article.issue:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  article.issue.hidden { display: none; }
+  .issue-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .risk-badge {
+    background: var(--risk-bg);
+    color: var(--risk-color);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .card-tag {
+    background: #F5F5F5;
+    color: #424242;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .issue-id { font-family: 'Courier New', monospace; font-size: 12px; color: #999; }
+  .issue-id a { color: #999; text-decoration: none; }
+  .issue-id a:hover { color: #212121; }
+  .risk-reason {
+    color: #888;
+    font-size: 11px;
+    flex: 1;
+    text-align: right;
+    min-width: 0;
+  }
+  .issue-title {
+    margin: 4px 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #212121;
+  }
+  .issue-body { display: flex; flex-direction: column; gap: 12px; }
+  .block { font-size: 14px; }
+  .block-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #757575;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .block p {
+    margin: 0;
+    line-height: 1.6;
+    color: #424242;
+  }
+  .block ul {
+    margin: 4px 0 0;
+    padding-left: 20px;
+    color: #424242;
+  }
+  .block li { margin: 3px 0; line-height: 1.55; }
+  code {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    background: #F5F5F5;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+    color: #1976D2;
+  }
+  .block.evidence ul { list-style: '→ '; }
+  .block.conf ul { list-style: '📄 '; }
+  .block.conf a { color: #1976D2; text-decoration: none; }
+  .block.conf a:hover { text-decoration: underline; }
+  .check-list { list-style: none; padding-left: 0; }
+  .check-list li { margin: 5px 0; }
+  .check-list label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    line-height: 1.5;
+  }
+  .check-list input[type="checkbox"] {
+    margin-top: 4px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  /* empty state */
+  .empty-msg {
+    text-align: center;
+    color: #999;
+    padding: 60px 20px;
+    font-size: 14px;
+  }
+  /* footer */
+  footer.main {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid #E0E0E0;
+    font-size: 12px;
+    color: #888;
+    text-align: center;
+    line-height: 1.7;
+  }
+  /* print */
+  @media print {
+    body { background: #fff; }
+    article.issue { break-inside: avoid; box-shadow: none; }
+    .filters, #cardFilter, .filter-btn { display: none !important; }
+    section.overview { break-inside: avoid; }
+  }
+  @media (max-width: 640px) {
+    .container { padding: 18px 14px 60px; }
+    header.main h1 { font-size: 20px; }
+    .filters { gap: 6px; }
+    .filter-btn { padding: 5px 10px; font-size: 12px; }
+    .risk-reason { display: none; }
+    .issue-head { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="main">
+  <h1>🎯 컴투스프로야구 2026 — 6월 (12.3.0) 예상 이슈 리스트</h1>
+  <p class="subtitle">v5 워크플로우 기반 · QA 검증용 이슈 카탈로그</p>
+  <div class="meta">
+    <span>생성일: <strong>2026-05-18</strong></span>
+    <span>분석 카드: <strong>19개</strong> (모두 ✅ 6월 릴리즈)</span>
+    <span>도출 이슈: <strong>75건</strong></span>
+    <span>데이터: Trello / Confluence(CHEAT) / Jira(C2UCPB)</span>
+  </div>
+</header>
+
+<section class="overview">
+  <div class="stats">
+    <span class="stat-pill" style="background:#FEE8E8; color:#D32F2F;"><span class="num">9</span> 매우 높음</span>
+    <span class="stat-pill" style="background:#FFF1DA; color:#F57C00;"><span class="num">34</span> 높음</span>
+    <span class="stat-pill" style="background:#FFF8E5; color:#FFA726;"><span class="num">25</span> 중간</span>
+    <span class="stat-pill" style="background:#E8F5E9; color:#66BB6A;"><span class="num">7</span> 낮음</span>
+  </div>
+  <div class="filters">
+    <span class="filter-label">위험도:</span>
+    <button class="filter-btn active" data-filter="all">전체</button>
+    <button class="filter-btn" data-filter="vhigh">🔴🔴🔴 매우 높음</button>
+    <button class="filter-btn" data-filter="high">🔴🔴 높음</button>
+    <button class="filter-btn" data-filter="mid">🟠 중간</button>
+    <button class="filter-btn" data-filter="low">🟢 낮음</button>
+    <span class="filter-label" style="margin-left:12px;">카드:</span>
+    <select class="card-select" id="cardFilter">
+      <option value="all">전체 카드 (19개)</option>
+      <option value="[1] 강화 편의성 개선">[1] 강화 편의성 개선</option>
+<option value="[1] 고유능력 수치 공개">[1] 고유능력 수치 공개</option>
+<option value="[1] 국대 레전드/리빙 추가">[1] 국대 레전드/리빙 추가</option>
+<option value="[2] 고유능력 변경 이벤트">[2] 고유능력 변경 이벤트</option>
+<option value="[2] 리그 종료 보상 개선">[2] 리그 종료 보상 개선</option>
+<option value="[2] 리그모드 일일 보상 카드 상향">[2] 리그모드 일일 보상 카드 상향</option>
+<option value="[2] 타이틀 홀더 모드 개선">[2] 타이틀 홀더 모드 개선</option>
+<option value="[3] 6월 패키지">[3] 6월 패키지</option>
+<option value="[3] 각종 상점 1회 한정 할인 추가">[3] 각종 상점 1회 한정 할인 추가</option>
+<option value="[3] 게임 연출용 타임라인 애셋 옵션 점검">[3] 게임 연출용 타임라인 애셋 옵션 점검</option>
+<option value="[3] 과거 구장 3D관중 추가">[3] 과거 구장 3D관중 추가</option>
+<option value="[3] 그라운드 잔디 텍스쳐 교체">[3] 그라운드 잔디 텍스쳐 교체</option>
+<option value="[3] 대전/스페셜/상점 버튼 이미지 교체">[3] 대전/스페셜/상점 버튼 이미지 교체</option>
+<option value="[3] 스카이박스 추가 (일몰 표현)">[3] 스카이박스 추가 (일몰 표현)</option>
+<option value="[3] 승부예측 내 한마디">[3] 승부예측 내 한마디</option>
+<option value="[3] 엠블럼 패스 개선">[3] 엠블럼 패스 개선</option>
+<option value="[3] 일반 선수팩류 뒤집기 연출 삭제">[3] 일반 선수팩류 뒤집기 연출 삭제</option>
+<option value="[3] 팀 채팅 채널 신규 생성">[3] 팀 채팅 채널 신규 생성</option>
+<option value="[3] 하드/일반 볼 수급처 증대">[3] 하드/일반 볼 수급처 증대</option>
+    </select>
+  </div>
+</section>
+
+<section id="issues">
+
+<article class="issue" data-risk="vhigh" data-card="[1] 강화 편의성 개선" id="issue-001" style="--risk-color: #D32F2F; --risk-bg: #FEE8E8;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴🔴 매우 높음</span>
+    <span class="card-tag">[1] 강화 편의성 개선</span>
+    <span class="issue-id"><a href="#issue-001">#001</a></span>
+    <span class="risk-reason">13점 — 직전 14건 + 옵션강화 신규 + 4영역</span>
+  </div>
+  <h3 class="issue-title">옵션 강화 자동 반복 중 재화 부족 시 종료 처리 비정상</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>포인트와 스타 다중 선택 상태에서 한쪽 재화 부족 발생 시 종료 팝업 분기 처리 미스 — 둘 다 부족 / 한쪽만 부족 / 슬라이더 0인 채 시작 등</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20149</code> — 일일미션 패키지 기간 종료 후 다음 기간 패키지 계속 구매</li><li><code>C2UCPB-20235</code> — 코어 강화 확률 100%+ 보조 아이템 처리 문의</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/332072890" target="_blank"><code>332072890</code></a> — 강화 편의성 개선 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 포인트만 선택/스타만 선택/둘 다 선택 시 강화 시작</label></li><li><label><input type="checkbox"> 강화 중 포인트 소진 / 스타 소진 / 동시 소진 케이스</label></li><li><label><input type="checkbox"> MAX 레벨 도달 / 목표 수치 도달 / 재화 부족 종료 팝업 스트링 정합성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="vhigh" data-card="[1] 강화 편의성 개선" id="issue-002" style="--risk-color: #D32F2F; --risk-bg: #FEE8E8;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴🔴 매우 높음</span>
+    <span class="card-tag">[1] 강화 편의성 개선</span>
+    <span class="issue-id"><a href="#issue-002">#002</a></span>
+    <span class="risk-reason">13점 — 코어 강화 동일 패턴 다발</span>
+  </div>
+  <h3 class="issue-title">옵션 강화 자동 반복 도중 안드로이드 백키 / 상단 터치 시 상태 꼬임</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>옵션 강화가 자동 반복 진행되는 동안 안드로이드 백키 누르거나 상단 홈/팀전력/재화탭 터치 시 종료/이동 처리가 비정상</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20208</code> — 코어 강화 후 안드로이드 백키 사용 시 강화 재료 선택칸 3개 노출</li><li><code>C2UCPB-20234</code> — 코어 강화 도중 상단 터치로 이동 가능</li><li><code>C2UCPB-20043</code> — S26 시리즈 단말 강화 중 상단 바 사용 시 게임 멈춤</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/332072890" target="_blank"><code>332072890</code></a> — 강화 편의성 개선 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 옵션 강화 반복 중 백키 / 상단 메뉴 터치 모두 차단 또는 종료 팝업</label></li><li><label><input type="checkbox"> 강화 도중 강제 종료 후 재진입 시 옵션 강화 정상 종료 상태</label></li><li><label><input type="checkbox"> S26 신규 단말 등 상단 바 노치 영역 터치 케이스</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="vhigh" data-card="[1] 강화 편의성 개선" id="issue-003" style="--risk-color: #D32F2F; --risk-bg: #FEE8E8;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴🔴 매우 높음</span>
+    <span class="card-tag">[1] 강화 편의성 개선</span>
+    <span class="issue-id"><a href="#issue-003">#003</a></span>
+    <span class="risk-reason">13점</span>
+  </div>
+  <h3 class="issue-title">10/20/30 레벨 강조 글로우 연출이 옵션 강화 자동 반복 시 누적 재생되어 속도감 저해</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획상 '재생 시간 가급적 유지' 명시되어 있으나 옵션 강화로 한번에 여러 레벨 10/20/30 도달 시 글로우 연출이 매번 풀 재생되면 매우 느려짐</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-19799</code> — 팝업 디자인 개선 적용 안 됨</li><li><code>Conf 332072890</code> — 기획: 반복 재생 시 속도 향상</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/332072890" target="_blank"><code>332072890</code></a> — 강화 편의성 개선 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 옵션 강화로 1→30 연속 강화 시 글로우 연출 단축 검증</label></li><li><label><input type="checkbox"> 10/20/30 레벨 진입 시각 명확히 확인 가능한가</label></li><li><label><input type="checkbox"> 글로우 효과 투명도 높임이 가독성 저해 안 하는지</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="vhigh" data-card="[1] 강화 편의성 개선" id="issue-004" style="--risk-color: #D32F2F; --risk-bg: #FEE8E8;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴🔴 매우 높음</span>
+    <span class="card-tag">[1] 강화 편의성 개선</span>
+    <span class="issue-id"><a href="#issue-004">#004</a></span>
+    <span class="risk-reason">13점</span>
+  </div>
+  <h3 class="issue-title">옵션 강화 슬라이더 디폴트 0 상태에서 확인 버튼 활성 조건 어색</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획상 '능력치 목표 수치가 0이 아닐 때만 활성화'이나 디폴트가 0이므로 진입 직후 확인 버튼 비활성 상태 — 유저가 어떻게 활성화하는지 모를 수 있음</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 332072890</code> — 기획: 슬라이더 디폴트 0, 확인 활성 조건 != 0</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/332072890" target="_blank"><code>332072890</code></a> — 강화 편의성 개선 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 진입 직후 확인 버튼 딤드 상태와 안내 문구 노출</label></li><li><label><input type="checkbox"> +/- 버튼 활성/비활성 조건 정합성</label></li><li><label><input type="checkbox"> MAX 버튼이 소모 가능 최댓값으로 세팅되는지</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="vhigh" data-card="[1] 강화 편의성 개선" id="issue-005" style="--risk-color: #D32F2F; --risk-bg: #FEE8E8;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴🔴 매우 높음</span>
+    <span class="card-tag">[1] 강화 편의성 개선</span>
+    <span class="issue-id"><a href="#issue-005">#005</a></span>
+    <span class="risk-reason">13점</span>
+  </div>
+  <h3 class="issue-title">한계돌파 바로가기 버튼 활성 조건 — Lv.20 경계 / MAX 레벨 케이스</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>강화 베이스 카드가 Lv.20 경계일 때 한계돌파 vs 초월돌파 분기 정합성, 또는 MAX 레벨 카드 선택 시 버튼 비활성화</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 46006630</code> — [완료] 한계돌파/초월돌파/잠재력 편의성 개선</li><li><code>Conf 332072890</code> — 기획: Lv.20 미만→한계돌파, Lv.20 이상→초월돌파</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/332072890" target="_blank"><code>332072890</code></a> — 강화 편의성 개선 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> Lv.19 / Lv.20 / Lv.21 / Lv.30(MAX) 카드 각각 검증</label></li><li><label><input type="checkbox"> 한계돌파 메뉴 이동 후 베이스 카드 자동 세팅 정상</label></li><li><label><input type="checkbox"> 베이스 카드 미선택 / MAX 레벨 시 버튼 비활성 표시</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="vhigh" data-card="[2] 고유능력 변경 이벤트" id="issue-006" style="--risk-color: #D32F2F; --risk-bg: #FEE8E8;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴🔴 매우 높음</span>
+    <span class="card-tag">[2] 고유능력 변경 이벤트</span>
+    <span class="issue-id"><a href="#issue-006">#006</a></span>
+    <span class="risk-reason">12점 — 신규 이벤트 + 마일리지 + 4영역</span>
+  </div>
+  <h3 class="issue-title">매 10번째 변경 시 확률 변동 경계에서 1슬롯/2슬롯/3슬롯 가중치 정합성 깨짐</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>변경 횟수가 9→10→11회 진입할 때 클라/서버 카운트 비동기로 다른 확률 적용. 1슬롯=플래티넘 전체 중 1/n, 2/3슬롯은 이전 슬롯 제외 가중치라 누적 효과 큼</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 384663725</code> — 기획: 변경 횟수 합 매 10번째 변경 시 확률 변동</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/384663725" target="_blank"><code>384663725</code></a> — 고유능력 변경 이벤트</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386467564" target="_blank"><code>386467564</code></a> — 고유능력 변경 이벤트 패키지</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 10/20/30/40회 정확한 시점 변경 시도 시 슬롯별 등급 확률 로깅</label></li><li><label><input type="checkbox"> 변경 도중 네트워크 끊김 → 재시도 시 카운트 중복 차감 여부</label></li><li><label><input type="checkbox"> 1번째 슬롯 / 2번째 슬롯 / 3번째 슬롯 각각 디스플레이 정합성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="vhigh" data-card="[2] 고유능력 변경 이벤트" id="issue-007" style="--risk-color: #D32F2F; --risk-bg: #FEE8E8;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴🔴 매우 높음</span>
+    <span class="card-tag">[2] 고유능력 변경 이벤트</span>
+    <span class="issue-id"><a href="#issue-007">#007</a></span>
+    <span class="risk-reason">12점</span>
+  </div>
+  <h3 class="issue-title">무료 변경 횟수 + 추가 변경 횟수 동시 보유 시 차감 우선순위 처리</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>남은 무료 고유능력 변경 횟수와 추가 변경 횟수가 동시 존재할 때 어느 쪽이 먼저 차감되는지 / 화면 B구역 갱신 정합성</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 384663725</code> — 기획: B구역 — 무료/변경/추가 횟수 갱신</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/384663725" target="_blank"><code>384663725</code></a> — 고유능력 변경 이벤트</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386467564" target="_blank"><code>386467564</code></a> — 고유능력 변경 이벤트 패키지</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 무료 횟수만 있을 때 / 추가 횟수만 있을 때 / 둘 다 있을 때 차감 순서</label></li><li><label><input type="checkbox"> 0회 도달 시 추가 변경 가격(인텔리 + 마일리지 2배) 정확성</label></li><li><label><input type="checkbox"> B구역 숫자 갱신 시 깜빡임 / 잔존</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="vhigh" data-card="[2] 고유능력 변경 이벤트" id="issue-008" style="--risk-color: #D32F2F; --risk-bg: #FEE8E8;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴🔴 매우 높음</span>
+    <span class="card-tag">[2] 고유능력 변경 이벤트</span>
+    <span class="issue-id"><a href="#issue-008">#008</a></span>
+    <span class="risk-reason">12점</span>
+  </div>
+  <h3 class="issue-title">25회 변경 시점 인텔리 패키지 트리거 — 이벤트 종료/유저 24/26회 케이스</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '25회 진행 시 인텔리 패키지 등장 후 7일간 노출'. 25회 도달 직후 이벤트 종료 / 25회 직전 이벤트 종료 / 26회 도달 시 패키지 재등장 여부</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20149</code> — 일일미션 패키지 기간 종료 후 다음 기간 계속 구매</li><li><code>C2UCPB-20265</code> — 위시 선수 영입 패키지 30일 경과 후 패키지 잔존</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/384663725" target="_blank"><code>384663725</code></a> — 고유능력 변경 이벤트</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386467564" target="_blank"><code>386467564</code></a> — 고유능력 변경 이벤트 패키지</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 25회 정확히 도달한 직후 패키지 등장</label></li><li><label><input type="checkbox"> 이벤트 종료 시점에 패키지가 7일 노출 권리 유지하는지</label></li><li><label><input type="checkbox"> 유저가 이미 패키지 구매 후 다시 25회 도달 시 재등장 여부</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="vhigh" data-card="[2] 고유능력 변경 이벤트" id="issue-009" style="--risk-color: #D32F2F; --risk-bg: #FEE8E8;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴🔴 매우 높음</span>
+    <span class="card-tag">[2] 고유능력 변경 이벤트</span>
+    <span class="issue-id"><a href="#issue-009">#009</a></span>
+    <span class="risk-reason">12점</span>
+  </div>
+  <h3 class="issue-title">마일리지 2배 기간 진입/종료 경계에서 마일리지 적용 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>2배 기간 시작 1초 전 변경 시도 vs 시작 직후 변경 시도. 또한 변경 도중 2배 기간 종료되면 결과 받을 때 적용 마일리지</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20009</code> — 엠블럼 서버 시간 vs 홈런더비 서버 시간 불일치로 미션 초기화</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/384663725" target="_blank"><code>384663725</code></a> — 고유능력 변경 이벤트</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386467564" target="_blank"><code>386467564</code></a> — 고유능력 변경 이벤트 패키지</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 2배 기간 시작/종료 시각 ±1분 변경 시도 케이스</label></li><li><label><input type="checkbox"> 변경 요청 후 결과 수신 사이에 2배 기간 토글되는 케이스</label></li><li><label><input type="checkbox"> 기획상 '마일리지 2배 기간 적용됨' 명시 — 클라/서버 시간 동기화</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[1] 강화 편의성 개선" id="issue-010" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[1] 강화 편의성 개선</span>
+    <span class="issue-id"><a href="#issue-010">#010</a></span>
+    <span class="risk-reason">13점</span>
+  </div>
+  <h3 class="issue-title">강화 연출 개선 후 능력치 상승 표시(붉은 화살표) 누락 또는 가독성 저하</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>전체 미감 개선 작업 중 능력치 위 붉은 화살표 표기가 사라지거나 가독성 저하</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 332072890</code> — 기획: 능력치 상승 표현 가독성/디자인 개선 가능</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/332072890" target="_blank"><code>332072890</code></a> — 강화 편의성 개선 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 일반 강화 / 스타 강화 / 옵션 강화 후 능력치 상승 화살표 표시</label></li><li><label><input type="checkbox"> 다국어 환경에서 화살표+숫자 정렬</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[1] 강화 편의성 개선" id="issue-011" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[1] 강화 편의성 개선</span>
+    <span class="issue-id"><a href="#issue-011">#011</a></span>
+    <span class="risk-reason">13점</span>
+  </div>
+  <h3 class="issue-title">옵션 강화 진행 중 강제 종료 후 재진입 시 자동 반복 재시작 또는 상태 손실</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획에 '게임 종료 시 별도 안내 팝업 없음' 명시 (코어 강화 기준)이나 옵션 강화는 자동 반복이라 상태 보존 정책이 불분명</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20102</code> — 리그 모드 자동 진행 중 강제 종료 후 마지막 경기 결과 미노출</li><li><code>C2UCPB-15728</code> — 리그모드 종료 직전 세션만료 시 보상 수령 X</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/332072890" target="_blank"><code>332072890</code></a> — 강화 편의성 개선 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 옵션 강화 자동 반복 중 강제 종료 후 재진입 시 결과 확인</label></li><li><label><input type="checkbox"> 세션 만료 / 네트워크 오류 후 재진입 시 정합성</label></li><li><label><input type="checkbox"> 강화 결과 일부 적용/일부 미적용 케이스 발생 여부</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 고유능력 변경 이벤트" id="issue-012" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 고유능력 변경 이벤트</span>
+    <span class="issue-id"><a href="#issue-012">#012</a></span>
+    <span class="risk-reason">12점</span>
+  </div>
+  <h3 class="issue-title">마일리지 대상 아이템 리스트에 신규 패키지 60038 고급 변경권 미포함</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획 [45879354]: 마일리지 대상 = 변경권/선택변경권/보호변경권/마스터코치변경권/고급변경권. 60038을 별도 등록 안 하면 마일리지 누락</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 45879354</code> — [작성중] 고유능력 변경 관련 추가 아이템 — 마일리지 대상 리스트</li><li><code>Conf 386467564</code> — 고유능력 변경 이벤트 패키지 — 60038 고급 변경권 5개 포함</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/384663725" target="_blank"><code>384663725</code></a> — 고유능력 변경 이벤트</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386467564" target="_blank"><code>386467564</code></a> — 고유능력 변경 이벤트 패키지</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 60038 고급 변경권 사용 시 마일리지 누적 확인</label></li><li><label><input type="checkbox"> 이벤트 패키지 1(60015 20개) / 2(60038 5개) 각각 마일리지 적용</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 고유능력 변경 이벤트" id="issue-013" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 고유능력 변경 이벤트</span>
+    <span class="issue-id"><a href="#issue-013">#013</a></span>
+    <span class="risk-reason">12점</span>
+  </div>
+  <h3 class="issue-title">변경 연출 후 A/B/C 구역 동시 갱신 누락 — 누적 보상/잔여 횟수/버튼 비용</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>A구역(누적 보상)/B구역(횟수)/C구역(버튼 비용)이 한 번에 갱신되어야 하나 부분 갱신 발생</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 384663725</code> — 기획: A 누적, B 횟수, C 버튼 비용 갱신</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/384663725" target="_blank"><code>384663725</code></a> — 고유능력 변경 이벤트</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386467564" target="_blank"><code>386467564</code></a> — 고유능력 변경 이벤트 패키지</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 연속 10회 변경 후 A/B/C 모두 갱신 확인</label></li><li><label><input type="checkbox"> 변경 도중 네트워크 끊김 후 복귀 시 부분 갱신 잔존</label></li><li><label><input type="checkbox"> 변경 연출 스킵 시 갱신 누락</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 고유능력 변경 이벤트" id="issue-014" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 고유능력 변경 이벤트</span>
+    <span class="issue-id"><a href="#issue-014">#014</a></span>
+    <span class="risk-reason">12점</span>
+  </div>
+  <h3 class="issue-title">선수 변경 UI에서 팀관리 동일 패턴 — 코어 장착 선수 노출 어색</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>변경 버튼 → 선수 선택 UI는 팀관리와 동일 — 코어 장착 중인 선수의 코어 처리 정합성 (장착 해제 안내 등)</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20224</code> — 코어 장착 선수를 2군 보관함으로 옮겼을 때 코어 강화 미노출</li><li><code>Conf 304449393</code> — 9. 기타 — 멘토/멘티 코어 처리</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/384663725" target="_blank"><code>384663725</code></a> — 고유능력 변경 이벤트</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386467564" target="_blank"><code>386467564</code></a> — 고유능력 변경 이벤트 패키지</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 코어 장착 중인 선수 변경 시도 시 동작</label></li><li><label><input type="checkbox"> 변경 후 코어 자동 해제 여부 안내</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 승부예측 내 한마디" id="issue-015" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 승부예측 내 한마디</span>
+    <span class="issue-id"><a href="#issue-015">#015</a></span>
+    <span class="risk-reason">신규 텍스트 입력 기능</span>
+  </div>
+  <h3 class="issue-title">부적절 단어 필터링 우회 / 길이 제한 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>신규 텍스트 입력 기능에서 부적절 단어 / 특수문자 / 매우 긴 입력 우회 가능성. C2UCPB-6735 '\' 우회 사례 동일 패턴</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-6735</code> — iOS 채팅 창에서 '\' 사용 시 부적절한 단어 팝업 미출력</li></ul>
+        </div>
+    
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 부적절 단어 입력 시 차단 팝업</label></li><li><label><input type="checkbox"> 공백/특수문자/이모티콘 입력 케이스</label></li><li><label><input type="checkbox"> 최대 길이 초과 입력 차단</label></li><li><label><input type="checkbox"> 이스케이프 문자(역슬래시 등) 우회 시도</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 승부예측 내 한마디" id="issue-016" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 승부예측 내 한마디</span>
+    <span class="issue-id"><a href="#issue-016">#016</a></span>
+    <span class="risk-reason">신규 텍스트 입력 기능</span>
+  </div>
+  <h3 class="issue-title">다국어 / 이모티콘 / 줄바꿈 처리</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>한마디는 텍스트 입력 — 다국어 환경 + 이모티콘 + 줄바꿈 처리 정합성</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-19799</code> — 팝업 디자인 개선 적용 안 됨 — 다국어 영향 패턴</li></ul>
+        </div>
+    
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 영문 / 한자 / 일본어 / 이모티콘 입력 검증</label></li><li><label><input type="checkbox"> 줄바꿈 포함 입력 시 UI 깨짐 여부</label></li><li><label><input type="checkbox"> 공백만 입력 시 차단</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[1] 고유능력 수치 공개" id="issue-017" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[1] 고유능력 수치 공개</span>
+    <span class="issue-id"><a href="#issue-017">#017</a></span>
+    <span class="risk-reason">고유능력 직전 이슈 다발 + 신규 도감</span>
+  </div>
+  <h3 class="issue-title">투수 에이스/베테랑/타자 레전드/베테랑 효과 시뮬레이션과 인게임 표기 불일치</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>고유능력 도감 또는 효과 설명에서 시뮬레이션 효과(proH 등)와 인게임 빅라이너/라이너 효과 표기가 일치하지 않음</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20277</code> — 특수훈련 고유능력 변경 스킬 효과 노출 의견</li><li><code>C2UCPB-20237</code> — 고유능력 코어 노말/노멀 단어 통일 안 됨</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/352388214" target="_blank"><code>352388214</code></a> — 고유능력 세부 수치 공개</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 투수 에이스, 투수 베테랑, 타자 레전드, 타자 베테랑 4종 효과 설명 확인</label></li><li><label><input type="checkbox"> 시뮬레이션 효과와 인게임 표기 동일 여부</label></li><li><label><input type="checkbox"> 고유능력 도감 신규 추가 시 기존 카드 호환성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[1] 고유능력 수치 공개" id="issue-018" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[1] 고유능력 수치 공개</span>
+    <span class="issue-id"><a href="#issue-018">#018</a></span>
+    <span class="risk-reason">고유능력 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">고유능력 효과 설명 변경(26.03.26)으로 인한 스트링 길이 초과 / 개행 어색</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>효과 설명 변경된 신규 스트링이 기존 툴팁 UI를 초과하여 잘림 또는 개행이 어색</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20236</code> — 코어 전용 필터 플러스 강화 영역 내 일부 고유능력 개행 어색</li><li><code>C2UCPB-20237</code> — 노말/노멀 단어 통일 안 됨</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/352388214" target="_blank"><code>352388214</code></a> — 고유능력 세부 수치 공개</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 다국어 / 영문 변경 시 길이 초과 검증</label></li><li><label><input type="checkbox"> 선수 상세보기 / 빅카드 / 코어 강화 영역 일관성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[1] 고유능력 수치 공개" id="issue-019" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[1] 고유능력 수치 공개</span>
+    <span class="issue-id"><a href="#issue-019">#019</a></span>
+    <span class="risk-reason">고유능력 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">고유능력 도감 추가 시 기존 강화등급 표시와 충돌</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>수치 공개에 맞춰 도감을 추가했을 때 강화등급별 S+ 표시(C2UCPB-20222 패턴)와 충돌하여 어색한 표기</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20222</code> — 선수 상세보기로 코어에 진입한 상태에서 강화 선택 후 S+스킬이 활성화 상태로 노출</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/352388214" target="_blank"><code>352388214</code></a> — 고유능력 세부 수치 공개</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 강화등급별 도감 노출 검증 (노말/플래티넘/레전드 + S+ 토글)</label></li><li><label><input type="checkbox"> 도감 진입 경로 다양화 시 일관성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[1] 국대 레전드/리빙 추가" id="issue-020" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[1] 국대 레전드/리빙 추가</span>
+    <span class="issue-id"><a href="#issue-020">#020</a></span>
+    <span class="risk-reason">직전 박병호/LIVING 이슈 + 신규 카드 + 4영역</span>
+  </div>
+  <h3 class="issue-title">박병호 외 LIVING 레전드 시즌 기록 KBO 통산 기록과 불일치</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>신규 추가되는 나성범·박민우·구자욱 등 LIVING 레전드 선수 도감에서 시즌 기록 확인 시 KBO 통산 기록과 수치 차이 발생 가능</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20270</code> — 박병호 레전드 시즌 기록 vs KBO 통산 기록 불일치</li><li><code>C2UCPB-20190</code> — 리빙 레전드 2024년 이후 수상 정보 미반영</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/304613212" target="_blank"><code>304613212</code></a> — [제안] 7.6차 신규 레전드_국가대표, LIVING, 일반</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> LIVING 레전드 4명(나성범/오지환/박민우/구자욱) 도감 시즌 기록 검증</label></li><li><label><input type="checkbox"> 신규 일반 레전드 7명(한용덕/손민한/윤석민/정우람/황재균/송지만/박찬호 X→8~9월)의 KBO 통산 수치 일치 여부</label></li><li><label><input type="checkbox"> 선수 등장 연출 헬멧/유니폼 출력 (C2UCPB-20054 박한이 헬멧 이슈와 동일 점검)</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[1] 국대 레전드/리빙 추가" id="issue-021" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[1] 국대 레전드/리빙 추가</span>
+    <span class="issue-id"><a href="#issue-021">#021</a></span>
+    <span class="risk-reason">직전 박병호/LIVING 이슈 + 신규 카드 + 4영역</span>
+  </div>
+  <h3 class="issue-title">LIVING 레전드 스카우트권 사용 시 사용 티커 미노출</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>신규 LIVING 4명을 LIVING 레전드 스카우트권으로 영입 시도할 때 사용 티커가 화면에 표시되지 않음</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20271</code> — LIVING 레전드 스카우트권 사용 시 사용 티커 미노출</li><li><code>C2UCPB-20131</code> — LIVING 레전드 특별 계약 이벤트 수여니 잔존</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/304613212" target="_blank"><code>304613212</code></a> — [제안] 7.6차 신규 레전드_국가대표, LIVING, 일반</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> LIVING 4명 영입 시 스카우트권 보유 현황 갱신 확인</label></li><li><label><input type="checkbox"> 스카우트권 보유 순서(C2UCPB-20035) 정합성</label></li><li><label><input type="checkbox"> 특별 계약 이벤트 진행 중 박병호 카드 티커 잔존 여부</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[1] 국대 레전드/리빙 추가" id="issue-022" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[1] 국대 레전드/리빙 추가</span>
+    <span class="issue-id"><a href="#issue-022">#022</a></span>
+    <span class="risk-reason">직전 박병호/LIVING 이슈 + 신규 카드 + 4영역</span>
+  </div>
+  <h3 class="issue-title">신규 레전드 등장 선수 탭 N티커 미노출 또는 잔존</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>신규 일반 레전드 7명이 등장 가능한 풀에 들어왔을 때 레전드 등장 선수 탭에서 N티커가 표기되지 않음 / 또는 재료 카드 획득 후에도 N티커가 사라지지 않음</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20118</code> — 임기효 레전드 재료 카드 획득 후 N티커 미노출</li><li><code>C2UCPB-20117</code> — 레전드 재료 카드 획득 직후 탭 최초 진입 시 N티커 미노출</li><li><code>C2UCPB-20087</code> — 스페셜 트레이드로 레전드 재료 소모 시 N티커 노출</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/304613212" target="_blank"><code>304613212</code></a> — [제안] 7.6차 신규 레전드_국가대표, LIVING, 일반</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 신규 7명 일반 레전드 신규 풀 진입 시점 검증</label></li><li><label><input type="checkbox"> 재료 카드 획득/소모 시 N티커 토글 정합성</label></li><li><label><input type="checkbox"> 2군 보관함 카드 미리 넣기 시 노출 정합성(C2UCPB-20113)</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 리그 종료 보상 개선" id="issue-023" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 리그 종료 보상 개선</span>
+    <span class="issue-id"><a href="#issue-023">#023</a></span>
+    <span class="risk-reason">신규 5단계 + 개별 선수 변경</span>
+  </div>
+  <h3 class="issue-title">초과보상 4/5단계 신규에서 보상 누락 또는 중복 지급</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기존 3단계까지였던 초과보상이 5단계로 확장. 4/5단계 도전과제 카운트 정합성</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 381815573</code> — 기획: 초과보상 단계 5단계까지 증대</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/381815573" target="_blank"><code>381815573</code></a> — 리그 종료 보상 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 32경기 + 수비만 돌렸을 때 도전과제 카운트 정확</label></li><li><label><input type="checkbox"> 각 단계 도전과제 달성 여부에 따른 보상 매핑</label></li><li><label><input type="checkbox"> 4/5단계 도달 후 시즌 종료 시 보상 우편함 지급</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 리그 종료 보상 개선" id="issue-024" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 리그 종료 보상 개선</span>
+    <span class="issue-id"><a href="#issue-024">#024</a></span>
+    <span class="risk-reason">신규 5단계 + 개별 선수 변경</span>
+  </div>
+  <h3 class="issue-title">개별 선수 변경 기능 — 보상 화면에서 선수 카드 변경 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '개별 선수를 변경할 수 있는 기회 부여' — 기존 보상 선택 화면(C2UCPB 45598109 사본QA 참조)과의 호환</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 45598109</code> — 리그 랭크 시스템 — 시즌 종료 보상 선택 화면</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/381815573" target="_blank"><code>381815573</code></a> — 리그 종료 보상 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 초과보상 4/5단계에서 개별 선수 변경 시도</label></li><li><label><input type="checkbox"> 변경된 선수가 우편함으로 정상 지급</label></li><li><label><input type="checkbox"> 선수가 필요 없는 경우 다른 보상 선택 처리</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 리그 종료 보상 개선" id="issue-025" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 리그 종료 보상 개선</span>
+    <span class="issue-id"><a href="#issue-025">#025</a></span>
+    <span class="risk-reason">리그 직전 이슈</span>
+  </div>
+  <h3 class="issue-title">리그 종료 직전 세션만료 / 강제 종료 시 보상 수령 누락</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>C2UCPB-15728 동일 패턴 — 리그 종료 결산 직전 세션만료 시 보상 수령 불가</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-15728</code> — 리그모드 종료 직전 세션만료 시 보상 수령 X</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/381815573" target="_blank"><code>381815573</code></a> — 리그 종료 보상 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 리그 종료 직전 세션만료 → 재진입 시 보상 자동 지급</label></li><li><label><input type="checkbox"> 강제 종료 시 결산 상태 보존</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 리그모드 일일 보상 카드 상향" id="issue-026" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 리그모드 일일 보상 카드 상향</span>
+    <span class="issue-id"><a href="#issue-026">#026</a></span>
+    <span class="risk-reason">1000000분율 신규 파서 + 4영역</span>
+  </div>
+  <h3 class="issue-title">1000000분율 파서 합계 != 1.0 케이스에서 카드 보상 누락</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>신규 파서 normal~platinum 등급별 1000000분율 표기, 소수점 4째자리. 일반/하드/얼티밋 × 0~14연차 × 7요일 = 315셀 중 하나라도 합이 1.0 안 되면 카드 미지급 또는 무한 루프</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 374244356</code> — 1000000분율을 사용, 소수점 4째자리까지 표기</li><li><code>C2UCPB-20099</code> — 리그 초기화 직후 자동 진행 연속 경기 첫 경기 후 진행 안 됨</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/374244356" target="_blank"><code>374244356</code></a> — 리그모드 일일 보상 카드 상향</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 315셀 합계 검증 자동화 스크립트 권장</label></li><li><label><input type="checkbox"> 0연차 월요일 / 14연차 일요일 등 경계 셀 확인</label></li><li><label><input type="checkbox"> 합계 != 1.0 케이스에서 fallback 동작 확인</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 리그모드 일일 보상 카드 상향" id="issue-027" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 리그모드 일일 보상 카드 상향</span>
+    <span class="issue-id"><a href="#issue-027">#027</a></span>
+    <span class="risk-reason">1000000분율 신규 파서</span>
+  </div>
+  <h3 class="issue-title">일반/하드/얼티밋 등급 확률 차별화 후 보상 구단 변경 버튼 → 보상 구단 확률 확인 명칭/UI 변경</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '보상 구단 변경 버튼을 보상 구단 확률 확인으로 명칭 변경'. 버튼 동작 + 새 확률 노출 UI 신규</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 374244356</code> — UI — 리그 모드 내 버튼 및 티커 변경</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/374244356" target="_blank"><code>374244356</code></a> — 리그모드 일일 보상 카드 상향</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 일반/하드/얼티밋 각각 '보상 구단 확률 확인' 버튼 동작</label></li><li><label><input type="checkbox"> 확률 노출 UI에 normal/rare/special/hero/platinum 5등급 + 요일별 표기</label></li><li><label><input type="checkbox"> 기존 '보상 구단 변경' 기능 잔존 여부</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 리그모드 일일 보상 카드 상향" id="issue-028" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 리그모드 일일 보상 카드 상향</span>
+    <span class="issue-id"><a href="#issue-028">#028</a></span>
+    <span class="risk-reason">리그 자동 진행 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">리그 자동 진행 연속 경기 중 신규 등급 카드 등장 시 진행 멈춤</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>C2UCPB-20099/20102/20106 패턴 — 자동 진행 중 신규 확률로 등장한 카드 처리에서 멈춤</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20099</code> — 리그 초기화 직후 자동 진행 연속 경기 시 첫 경기 종료 후 진행 안 됨</li><li><code>C2UCPB-20102</code> — 리그 모드 자동 진행 중 강제 종료 후 마지막 경기 결과 노출 안 됨</li><li><code>C2UCPB-20106</code> — 자동 연속경기 진행 시 다른 단말 리그 데이터 존재 팝업 미노출</li><li><code>C2UCPB-20121</code> — 리그 시작 팝업 미노출 상태 위임 진행 시 첫 경기 후 위임 종료</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/374244356" target="_blank"><code>374244356</code></a> — 리그모드 일일 보상 카드 상향</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 일반/하드/얼티밋 각각 자동 진행 30경기 무리없이 완주</label></li><li><label><input type="checkbox"> 신규 등급(스페셜/히어로/플래티넘) 등장 빈도가 자동 진행 결과 정합성에 영향 없는지</label></li><li><label><input type="checkbox"> 다른 단말 동시 진입 시 데이터 충돌</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 타이틀 홀더 모드 개선" id="issue-029" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 타이틀 홀더 모드 개선</span>
+    <span class="issue-id"><a href="#issue-029">#029</a></span>
+    <span class="risk-reason">타이틀 홀더 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">돌발 이벤트 추가 시 기존 36경기 시즌 일정과 충돌</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '돌발 이벤트 고려' — 신규 돌발 이벤트가 36경기 회차 중 어느 타이밍에 발생하는지, 회차 중 트리거 시 진행 상태 보존</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-19893</code> — 타이틀 홀더 모드 특정 홈런 타구에서 게임 멈춤</li><li><code>C2UCPB-19462</code> — 타이틀 홀더 모드 선행 주자 아웃/타자 세이프 시 팝업 기록 미노출</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/45558084" target="_blank"><code>45558084</code></a> — 타이틀 홀더 모드</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386826933" target="_blank"><code>386826933</code></a> — 타이틀 홀더 모드 지표 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 돌발 이벤트 발생 가능 타이밍 정의 (회차 시작/중간/종료)</label></li><li><label><input type="checkbox"> 이벤트 진행 중 강제 종료 → 재진입 시 이벤트 상태 보존</label></li><li><label><input type="checkbox"> 이벤트 발생 시 자동 진행/시뮬레이션 동작 정합성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 타이틀 홀더 모드 개선" id="issue-030" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 타이틀 홀더 모드 개선</span>
+    <span class="issue-id"><a href="#issue-030">#030</a></span>
+    <span class="risk-reason">타이틀 홀더 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">게임 속도 빠르게 옵션 추가 시 기존 자동 진행과 중복</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '게임 속도를 빠르게 할 수 있는 방안 고려' — 기존 자동 진행 UI(C2UCPB-19461)와 신규 속도 옵션 동시 활성 시 어색함</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-19461</code> — 타이틀 홀더 자동 진행 체크된 상태로 게임 준비 화면 진입 시 UI 어색</li><li><code>C2UCPB-19476</code> — 플레이 볼 이벤트 모드 바로가기 후 뒤로가기 시 동작 상이</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/45558084" target="_blank"><code>45558084</code></a> — 타이틀 홀더 모드</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386826933" target="_blank"><code>386826933</code></a> — 타이틀 홀더 모드 지표 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 자동 진행 ON + 속도 옵션 ON 동시 검증</label></li><li><label><input type="checkbox"> 속도 옵션 적용 시 시뮬레이션 결과 정합성 (포인트/통계)</label></li><li><label><input type="checkbox"> 자동 진행 UI 영역과 도전과제 부스터 UI 어색함 재발 여부</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 타이틀 홀더 모드 개선" id="issue-031" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 타이틀 홀더 모드 개선</span>
+    <span class="issue-id"><a href="#issue-031">#031</a></span>
+    <span class="risk-reason">타이틀 홀더 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">타이틀 홀더 하드 추가 시 일반 vs 하드 분기 처리</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '타홀 - 하드?' — 하드 난이도 추가 시 일반 진행 중인 유저 데이터 처리, 캐시키 이슈(C2UCPB 45565136 사후승인 사례)</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 45565136</code> — [유지보수] 타이틀 홀더 모드 캐시키 변경 처리</li><li><code>C2UCPB-20107</code> — 리그 모드 자동 진행 연속 경기 종료 후 엠블럼 티커 노출</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/45558084" target="_blank"><code>45558084</code></a> — 타이틀 홀더 모드</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386826933" target="_blank"><code>386826933</code></a> — 타이틀 홀더 모드 지표 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 일반 진행 중 하드 진입 시 데이터 분리 확인</label></li><li><label><input type="checkbox"> 하드 추가에 따른 캐시키 변경 시 기존 레코드 마이그레이션</label></li><li><label><input type="checkbox"> 팀전력 11-13k 구간 유저(지표 386826933) 영향 검증</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[2] 타이틀 홀더 모드 개선" id="issue-032" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[2] 타이틀 홀더 모드 개선</span>
+    <span class="issue-id"><a href="#issue-032">#032</a></span>
+    <span class="risk-reason">타이틀 홀더 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">타이틀 홀더 인게임 멈춤 / 팝업 기록 미노출 회귀</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기존 라이브에서 발생한 게임 멈춤 / 병살타 기록 미노출 / 선행 주자 아웃 케이스가 개선 작업으로 재발</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-19893</code> — 타이틀 홀더 홈런 타구에서 외야 수비 펜스 밖으로 사라지며 게임 멈춤</li><li><code>C2UCPB-19621</code> — 타이틀 홀더 병살타 표기 안 됨</li><li><code>C2UCPB-19462</code> — 선행 주자 아웃/타자 세이프 팝업 기록 미노출</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/45558084" target="_blank"><code>45558084</code></a> — 타이틀 홀더 모드</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386826933" target="_blank"><code>386826933</code></a> — 타이틀 홀더 모드 지표 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 기존 라이브 이슈 4건 회귀 테스트</label></li><li><label><input type="checkbox"> 특수 타구(홈런 외야 펜스/병살/주자 세이프) 케이스 재현</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 엠블럼 패스 개선" id="issue-033" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 엠블럼 패스 개선</span>
+    <span class="issue-id"><a href="#issue-033">#033</a></span>
+    <span class="risk-reason">엠블럼 패스 직전 이슈 누적</span>
+  </div>
+  <h3 class="issue-title">보상 확인 팝업 — 일괄 수령 후 보상 갱신 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '보상 확인 버튼 → 보상 확인 팝업'. 기존 일괄 수령 잘림 이슈 회귀 우려</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20083</code> — 엠블럼 패스 보상 일괄 수령 버튼이 잘려 노출</li><li><code>Conf 366936485</code> — 기획: 보상 확인 팝업 추가</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/366936485" target="_blank"><code>366936485</code></a> — 엠블럼 패스 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 보상 확인 팝업 진입 → 일괄 수령 → 우편함 도착</label></li><li><label><input type="checkbox"> 다양한 해상도/기종에서 일괄 수령 버튼 잘림 회귀 검증</label></li><li><label><input type="checkbox"> 엠블럼 패스 vs 기존 플레이 패스 보상 확인 팝업 일관성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 엠블럼 패스 개선" id="issue-034" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 엠블럼 패스 개선</span>
+    <span class="issue-id"><a href="#issue-034">#034</a></span>
+    <span class="risk-reason">엠블럼 패스 직전 이슈 누적</span>
+  </div>
+  <h3 class="issue-title">롤링배너 — 엠블럼 패스 구매 유저에게 미노출 처리</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '엠블럼 패스를 구매하지 않은 유저 → 패스를 구매하면 미노출 처리되어야 함'</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20022</code> — 엠블럼 패스 구매 후 엠블럼 패스 구매 버튼이 비활성화 되지 않음</li><li><code>Conf 366936485</code> — 기획: 롤링배너 노출 조건</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/366936485" target="_blank"><code>366936485</code></a> — 엠블럼 패스 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 엠블럼 패스 미구매 유저 → 롤링배너 노출</label></li><li><label><input type="checkbox"> 엠블럼 패스 구매 → 즉시 롤링배너 미노출</label></li><li><label><input type="checkbox"> 기간 종료 후 다시 구매 가능 시점에 롤링배너 재노출</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 엠블럼 패스 개선" id="issue-035" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 엠블럼 패스 개선</span>
+    <span class="issue-id"><a href="#issue-035">#035</a></span>
+    <span class="risk-reason">엠블럼 패스 직전 이슈 누적</span>
+  </div>
+  <h3 class="issue-title">엠블럼 시즌/패스 기간 경계에서 구매/팝업 동작 회귀</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기존 라이브에서 발생한 기간 종료 후 구매 팝업 어색 / 서버 시간 불일치 패턴 재발 우려</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20010</code> — 엠블럼 기간 종료 후 패스 구매 시 등장하는 팝업 및 동작 어색</li><li><code>C2UCPB-20009</code> — 엠블럼 서버 시간 vs 홈런더비 서버 시간 불일치로 미션 초기화</li><li><code>C2UCPB-19983</code> — 엠블럼 조각 없는 유저 진입 시 신규 오픈 팝업 미발생</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/366936485" target="_blank"><code>366936485</code></a> — 엠블럼 패스 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 엠블럼 시즌 종료 시각 ±1분 패스 구매 시도</label></li><li><label><input type="checkbox"> 엠블럼 조각 미보유 유저 패스 진입</label></li><li><label><input type="checkbox"> 서버 시간 불일치 케이스</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 6월 패키지" id="issue-036" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 6월 패키지</span>
+    <span class="issue-id"><a href="#issue-036">#036</a></span>
+    <span class="risk-reason">패키지 직전 이슈 다발 + 인텔리 리셋</span>
+  </div>
+  <h3 class="issue-title">팀전력 11000~15000 인텔리 패키지 리셋 시점에 이미 구매한 유저 재노출 누락</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '기존의 팀전력 인텔리 패키지의 구매 이력 초기화'. 11000/12000/13000/14000/15000 × 1,2,3 = 15개 패키지 리셋</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20265</code> — 위시 선수 영입 패키지 구매 후 30일이 지났을 때 패키지 잔존</li><li><code>Conf 353534125</code> — 기획: 인텔리 리셋 패키지 리스트</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/356844355" target="_blank"><code>356844355</code></a> — 에픽 선수팩 특별 패키지</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/357171978" target="_blank"><code>357171978</code></a> — [완료] 에픽 선수팩 릴레이 패키지 (스텝업)</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/354091011" target="_blank"><code>354091011</code></a> — 팀전력 인텔리 패키지 개편_'26년 5월</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/353534125" target="_blank"><code>353534125</code></a> — 2026 인텔리 패키지 초기화 및 업데이트 프로세스</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 팀전력 11000~15000 각 구간 유저별 구매 이력 리셋 확인</label></li><li><label><input type="checkbox"> 리셋 후 첫 진입 시 패키지 노출 타이밍</label></li><li><label><input type="checkbox"> 리셋 직전 구매 유저의 우편함 도착 정합성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 6월 패키지" id="issue-037" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 6월 패키지</span>
+    <span class="issue-id"><a href="#issue-037">#037</a></span>
+    <span class="risk-reason">패키지 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">에픽 선수팩 릴레이 스텝업(1→2→3) 순차 구매 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: 1→2→3 패키지를 순차 구입해야 함. 환불/중간 패키지 미구매 케이스</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20261</code> — 에픽 선수팩 릴레이 패키지 카테고리 문의</li><li><code>C2UCPB-20260</code> — 에픽 선수팩 릴레이 패키지 및 특별 패키지 띄어쓰기 이슈</li><li><code>C2UCPB-20259</code> — 에픽 선수 승급 지원 패키지 내 아이템 툴팁 이슈</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/356844355" target="_blank"><code>356844355</code></a> — 에픽 선수팩 특별 패키지</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/357171978" target="_blank"><code>357171978</code></a> — [완료] 에픽 선수팩 릴레이 패키지 (스텝업)</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/354091011" target="_blank"><code>354091011</code></a> — 팀전력 인텔리 패키지 개편_'26년 5월</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/353534125" target="_blank"><code>353534125</code></a> — 2026 인텔리 패키지 초기화 및 업데이트 프로세스</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 1번 미구매 상태 2번 구매 시도 차단</label></li><li><label><input type="checkbox"> 2번 구매 후 환불 시 3번 잠금 회귀</label></li><li><label><input type="checkbox"> 1→2→3 순차 모두 구매 시 카테고리 노출</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 6월 패키지" id="issue-038" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 6월 패키지</span>
+    <span class="issue-id"><a href="#issue-038">#038</a></span>
+    <span class="risk-reason">패키지 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">에픽 선수팩 특별 패키지 110000원 1회 한정 — 중복 결제 차단</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '기간 내 1회' — 결제 도중 네트워크 끊김 / 빠른 연타 시 중복 결제 차단</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20245</code> — 나만의 히어로 패키지 선택 시 패키지 구매할 수 없습니다 팝업</li><li><code>Conf 356844355</code> — 기획: 1회 한정</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/356844355" target="_blank"><code>356844355</code></a> — 에픽 선수팩 특별 패키지</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/357171978" target="_blank"><code>357171978</code></a> — [완료] 에픽 선수팩 릴레이 패키지 (스텝업)</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/354091011" target="_blank"><code>354091011</code></a> — 팀전력 인텔리 패키지 개편_'26년 5월</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/353534125" target="_blank"><code>353534125</code></a> — 2026 인텔리 패키지 초기화 및 업데이트 프로세스</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 빠른 연타 결제 시도 시 중복 차단</label></li><li><label><input type="checkbox"> 결제 도중 네트워크 끊김 시 우편함 미지급 케이스 복구</label></li><li><label><input type="checkbox"> 기간 내 1회 카운트 정확성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 6월 패키지" id="issue-039" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 6월 패키지</span>
+    <span class="issue-id"><a href="#issue-039">#039</a></span>
+    <span class="risk-reason">패키지 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">패키지 우선순위/노출 카테고리 — HOT/N 티커 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획 (Conf 274204813): HOT 티커 vs N 티커 우선순위. 신규 6월 패키지에 HOT 적용 시 검증</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20158</code> — 롤링배너에서 다른 패키지 탭 상품 선택 시 이동 안 됨</li><li><code>Conf 274204813</code> — 패키지 판매 UI 개선 — HOT/N 티커</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/356844355" target="_blank"><code>356844355</code></a> — 에픽 선수팩 특별 패키지</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/357171978" target="_blank"><code>357171978</code></a> — [완료] 에픽 선수팩 릴레이 패키지 (스텝업)</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/354091011" target="_blank"><code>354091011</code></a> — 팀전력 인텔리 패키지 개편_'26년 5월</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/353534125" target="_blank"><code>353534125</code></a> — 2026 인텔리 패키지 초기화 및 업데이트 프로세스</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 신규 패키지 최초 진입 시 N 티커, 확인 후 HOT 티커 전환</label></li><li><label><input type="checkbox"> 롤링배너 → 패키지 이동 정합성</label></li><li><label><input type="checkbox"> 카테고리(특별/한정/영입/성장/기타) 분류</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 각종 상점 1회 한정 할인 추가" id="issue-040" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 각종 상점 1회 한정 할인 추가</span>
+    <span class="issue-id"><a href="#issue-040">#040</a></span>
+    <span class="risk-reason">9개 상점 데이터 신규 + 4영역</span>
+  </div>
+  <h3 class="issue-title">할인 종료 시점 직전 결제 시도 시 정가/할인가 적용 오류</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>Sale_end_date 컷오프 시 클라 vs 서버 시간 차이로 정가 결제 vs 할인 결제 정합성. C2UCPB-20149 동일 패턴</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20149</code> — 일일미션 패키지 기간 종료 후 다음 기간 패키지 계속 구매</li><li><code>Conf 380703639</code> — 기획: Sale_start_date / Sale_end_date 설정</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/380703639" target="_blank"><code>380703639</code></a> — 콘텐츠 상점 1회 한정 할인 추가</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 할인 종료 시각 ±1분 결제 시도</label></li><li><label><input type="checkbox"> 서버/클라 시간 불일치 케이스</label></li><li><label><input type="checkbox"> 환불 후 재구매 시 1회 한정 카운트 정합성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 각종 상점 1회 한정 할인 추가" id="issue-041" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 각종 상점 1회 한정 할인 추가</span>
+    <span class="issue-id"><a href="#issue-041">#041</a></span>
+    <span class="risk-reason">9개 상점 데이터 신규</span>
+  </div>
+  <h3 class="issue-title">9개 상점 중 마일리지/우정/랭킹/홈런/클럽/판타지/히스토리/타이틀홀더 1회 한정 카운트 분리</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>각 상점마다 1~2개 상품 할인. 어느 상점 구매 후 다른 상점 진입 시 카운트 영향 없어야</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 380703639</code> — 9개 상점 각각 할인 상품 명시 (마일리지는 없음)</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/380703639" target="_blank"><code>380703639</code></a> — 콘텐츠 상점 1회 한정 할인 추가</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 우정 상점 고유능력 변경권 20% 할인 구매 → 홈런 상점 시그니처 계약서 20% 할인 구매</label></li><li><label><input type="checkbox"> 각 상점 1회 한정이 독립 카운트인지</label></li><li><label><input type="checkbox"> 기획 '초기화 가능성 존재' 동작 확인</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 각종 상점 1회 한정 할인 추가" id="issue-042" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 각종 상점 1회 한정 할인 추가</span>
+    <span class="issue-id"><a href="#issue-042">#042</a></span>
+    <span class="risk-reason">SALE 띠지 UI 신규</span>
+  </div>
+  <h3 class="issue-title">SALE 띠지 표시가 일부 상점에서 누락 또는 디자인 깨짐</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: 'SALE 띠지 표시 필요(UI 작업 요청)' — 9개 상점 프리팹 모두 적용</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20152</code> — 특별 상점 물품 구매 확인 팝업에서 추천 상품 띠 노출</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/380703639" target="_blank"><code>380703639</code></a> — 콘텐츠 상점 1회 한정 할인 추가</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 9개 상점 각각 SALE 띠지 노출 확인</label></li><li><label><input type="checkbox"> 할인 전후 가격 표시 (취소선 + 할인가)</label></li><li><label><input type="checkbox"> 할인 기간 남은 시간 표시</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="high" data-card="[3] 각종 상점 1회 한정 할인 추가" id="issue-043" style="--risk-color: #F57C00; --risk-bg: #FFF1DA;">
+  <div class="issue-head">
+    <span class="risk-badge">🔴🔴 높음</span>
+    <span class="card-tag">[3] 각종 상점 1회 한정 할인 추가</span>
+    <span class="issue-id"><a href="#issue-043">#043</a></span>
+    <span class="risk-reason">9개 상점 데이터 신규</span>
+  </div>
+  <h3 class="issue-title">할인 상품 좌측 정렬 의도 vs 기존 우측 정렬(랭킹 시그니처) 충돌</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '할인 중인 상품 좌측 정렬 기능?' 미확정 — 랭킹 상점 시그니처 계약서가 우측 배치인데 좌측 정렬 시 충돌</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 380703639</code> — 기획: 할인 상품 좌측 정렬 검토</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/380703639" target="_blank"><code>380703639</code></a> — 콘텐츠 상점 1회 한정 할인 추가</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 랭킹 상점 시그니처 계약서 배치 위치</label></li><li><label><input type="checkbox"> 정렬 정책 일관성 — 모든 상점 동일하게 적용</label></li><li><label><input type="checkbox"> 기존 배치에 익숙한 유저 혼란 방지</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[1] 강화 편의성 개선" id="issue-044" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[1] 강화 편의성 개선</span>
+    <span class="issue-id"><a href="#issue-044">#044</a></span>
+    <span class="risk-reason">13점</span>
+  </div>
+  <h3 class="issue-title">강화 보조 아이템 영역 인지 UI 부재</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>보조 아이템 영역이 인지 안 되어 사용 누락</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20207</code> — 강화 보조 아이템 영역 인지할 수 있는 UI 의견</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/332072890" target="_blank"><code>332072890</code></a> — 강화 편의성 개선 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 옵션 강화에서도 보조 아이템 영역 인지 가능한 UI 적용 검증</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[2] 고유능력 변경 이벤트" id="issue-045" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[2] 고유능력 변경 이벤트</span>
+    <span class="issue-id"><a href="#issue-045">#045</a></span>
+    <span class="risk-reason">12점</span>
+  </div>
+  <h3 class="issue-title">이벤트 패키지 1과 2의 1회 구매 제한이 우편함 수령 전후로 별도 검증되는가</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>구매 → 우편함 → 수령 사이에 다시 구매 시도 가능 여부</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20180</code> — 구매 완료한 패키지가 탭에서 사라지지 않은 상태에서 나만의 히어로 패키지 동작 시 에러로그</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/384663725" target="_blank"><code>384663725</code></a> — 고유능력 변경 이벤트</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386467564" target="_blank"><code>386467564</code></a> — 고유능력 변경 이벤트 패키지</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 패키지 1 구매 후 우편함 미수령 상태 재구매 시도</label></li><li><label><input type="checkbox"> 패키지 2 구매 후 패키지 1 노출 여부 (별도 1회 제한)</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 승부예측 내 한마디" id="issue-046" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 승부예측 내 한마디</span>
+    <span class="issue-id"><a href="#issue-046">#046</a></span>
+    <span class="risk-reason">신규 텍스트 입력 기능</span>
+  </div>
+  <h3 class="issue-title">한마디 노출 위치 — 승부예측 UI에서 다른 유저의 한마디 표시</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획 부재 — 한마디가 본인만 보이는지 다른 유저도 보이는지, 신고 기능 존재 여부 불확실</p>
+    </div>
+    
+    
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 한마디 입력 후 다른 유저에게 노출되는지 확인</label></li><li><label><input type="checkbox"> 신고/차단 기능 존재 여부</label></li><li><label><input type="checkbox"> 이전 한마디 수정/삭제 가능 여부</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 팀 채팅 채널 신규 생성" id="issue-047" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 팀 채팅 채널 신규 생성</span>
+    <span class="issue-id"><a href="#issue-047">#047</a></span>
+    <span class="risk-reason">9개 채널 신규</span>
+  </div>
+  <h3 class="issue-title">선호 구단 아닌 채널에서 채팅 차단 — 안내 문구 노출 및 팀 변경권 유도</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '선호 구단이 아닌 다른 채널은 볼 수는 있으나 채팅을 올릴 수 없음. 팀 변경권 사용해야만 가능'</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 365004351</code> — 기획: 팀 변경권 사용해야만 가능</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/365004351" target="_blank"><code>365004351</code></a> — 팀 채팅 채널 신규 생성</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 다른 구단 팀 채널 진입 시 채팅 입력창 비활성화 또는 안내</label></li><li><label><input type="checkbox"> 팀 변경권 사용 후 즉시 채팅 가능 전환</label></li><li><label><input type="checkbox"> 안내 문구 스트링 검수</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 팀 채팅 채널 신규 생성" id="issue-048" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 팀 채팅 채널 신규 생성</span>
+    <span class="issue-id"><a href="#issue-048">#048</a></span>
+    <span class="risk-reason">9개 채널 신규</span>
+  </div>
+  <h3 class="issue-title">팀 탭이 일반/클럽 탭과 너비 변경되어 UI 회귀</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '일반 / 클럽 탭을 기존의 너비보다 60% 수준으로 줄이고, 맨 오른쪽에 팀 탭 추가'</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 365004351</code> — 기획: 탭 너비 변경</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/365004351" target="_blank"><code>365004351</code></a> — 팀 채팅 채널 신규 생성</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 일반/클럽/팀 3개 탭 표시 정합성 (긴 한자/영문 검수)</label></li><li><label><input type="checkbox"> 일반 채팅과 팀 채팅 동시 브로드캐스팅 검증</label></li><li><label><input type="checkbox"> 기종별 UI 깨짐 여부</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 팀 채팅 채널 신규 생성" id="issue-049" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 팀 채팅 채널 신규 생성</span>
+    <span class="issue-id"><a href="#issue-049">#049</a></span>
+    <span class="risk-reason">9개 채널 신규</span>
+  </div>
+  <h3 class="issue-title">9개 구단 채널 ID(20001~20009)가 기존 채팅 채널과 충돌</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '위 채널의 경우 현재 채팅 채널에서 선택되지 않는 채널' — 기존 시스템과 ID 분리 정상 작동</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 365004351</code> — 기획: 채널 ID 20001~20009</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/365004351" target="_blank"><code>365004351</code></a> — 팀 채팅 채널 신규 생성</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 기존 일반 채팅에서 20001~20009 ID 미선택 확인</label></li><li><label><input type="checkbox"> 9개 채널 각각 채팅 송수신 정상</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[1] 고유능력 수치 공개" id="issue-050" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[1] 고유능력 수치 공개</span>
+    <span class="issue-id"><a href="#issue-050">#050</a></span>
+    <span class="risk-reason">신규 도감</span>
+  </div>
+  <h3 class="issue-title">수치 공개 적용 시 카페/유저 불만 다발 고유능력(슈퍼스타/대포군단/투혼/닥터K)의 상향 결과 확인</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>[2026.3 고유능력 개선]에서 진행된 슈퍼스타/대포군단/투혼/닥터K 상향이 6월 수치 공개와 동시에 적용될 때 표기와 실제 효과 일치 여부</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 134645047</code> — [2026.3] 고유능력 개선 — 슈퍼스타/대포군단/투혼/닥터K 등 상향</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/352388214" target="_blank"><code>352388214</code></a> — 고유능력 세부 수치 공개</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 상향된 4종 고유능력 효과 표기 정확성</label></li><li><label><input type="checkbox"> 수치 공개 후 시뮬레이션 결과 백분율 일치</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[1] 국대 레전드/리빙 추가" id="issue-051" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[1] 국대 레전드/리빙 추가</span>
+    <span class="issue-id"><a href="#issue-051">#051</a></span>
+    <span class="risk-reason">신규 카드 데이터 변경</span>
+  </div>
+  <h3 class="issue-title">박병호 카드 6월 LIVING 등록 후 박병호 리빙 티커 잔존(튜토리얼)</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>LIVING 레전드 특별 계약 이벤트 4장 튜토리얼에서 박병호 리빙 티커가 이미 영입 후에도 계속 노출됨</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20273</code> — 리빙 레전드 특별 계약 이벤트 4장 튜토리얼 박병호 리빙 티커 잔존</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/304613212" target="_blank"><code>304613212</code></a> — [제안] 7.6차 신규 레전드_국가대표, LIVING, 일반</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> LIVING 4장 튜토리얼 진행 중 박병호 카드 잠금 해제 후 티커 검증</label></li><li><label><input type="checkbox"> 튜토리얼 단계별 신규 LIVING 4명 노출 여부</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[1] 국대 레전드/리빙 추가" id="issue-052" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[1] 국대 레전드/리빙 추가</span>
+    <span class="issue-id"><a href="#issue-052">#052</a></span>
+    <span class="risk-reason">신규 카드 데이터 변경</span>
+  </div>
+  <h3 class="issue-title">히스토리 모드 특정 팀(2014 SK 등)에서 신규 레전드 카드 결합 시 에러로그</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>히스토리 모드에서 박경완 은퇴식팀과 같은 특수 시즌 팀이 신규 레전드 카드와 라인업 결합 시 에러로그 발생</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-19981</code> — 히스토리 모드 2014 SK 레전드 박경완 은퇴식팀과 경기 진행 시 에러로그</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/304613212" target="_blank"><code>304613212</code></a> — [제안] 7.6차 신규 레전드_국가대표, LIVING, 일반</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 신규 일반 레전드 7명을 히스토리 모드 라인업에 배치 후 다양한 연도/팀 경기 진행</label></li><li><label><input type="checkbox"> 신규 LIVING 4명 히스토리 모드 사용 시 시뮬레이션/자동 진행 검증</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[2] 리그 종료 보상 개선" id="issue-053" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[2] 리그 종료 보상 개선</span>
+    <span class="issue-id"><a href="#issue-053">#053</a></span>
+    <span class="risk-reason">신규 5단계</span>
+  </div>
+  <h3 class="issue-title">초과보상 단계 노출 UI — 기존 3단계 게이지 UI 확장</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>5단계로 늘어난 게이지가 기존 UI 영역에 들어가는지</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20083</code> — 엠블럼 패스 보상 일괄 수령 버튼이 잘려 노출</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/381815573" target="_blank"><code>381815573</code></a> — 리그 종료 보상 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 다양한 해상도/기종에서 5단계 게이지 표시</label></li><li><label><input type="checkbox"> 다국어 환경에서 단계 명칭 길이</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[2] 리그모드 일일 보상 카드 상향" id="issue-054" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[2] 리그모드 일일 보상 카드 상향</span>
+    <span class="issue-id"><a href="#issue-054">#054</a></span>
+    <span class="risk-reason">1000000분율 신규 파서</span>
+  </div>
+  <h3 class="issue-title">획득 가능 카드 풀이 변경되어 1군/2군 보관함 가득 찰 때 우편함 처리</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>상향된 등급이 자주 등장하면 1군 보관함 빠르게 가득 참 → 우편함 자동 이동 시 정합성</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-19655</code> — 얼티밋 모드 리그 준비 화면에서 퀵메뉴로 다른 모드 진입 후 에러로그</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/374244356" target="_blank"><code>374244356</code></a> — 리그모드 일일 보상 카드 상향</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 보관함 가득 찬 상태 자동 진행 시 우편함 이동</label></li><li><label><input type="checkbox"> 보관함 확장 안내 팝업 노출</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[2] 리그모드 일일 보상 카드 상향" id="issue-055" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[2] 리그모드 일일 보상 카드 상향</span>
+    <span class="issue-id"><a href="#issue-055">#055</a></span>
+    <span class="risk-reason">1000000분율 신규 파서</span>
+  </div>
+  <h3 class="issue-title">포지션별 가중치 (mon~sun)가 요일과 매칭되지 않는 케이스</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: mon~sun 각 요일 별로 나오는 포지션 값 — 서버 시간 vs 클라 시간 불일치 시 포지션 잘못 등장</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20009</code> — 엠블럼 서버 시간 vs 홈런더비 서버 시간 불일치</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/374244356" target="_blank"><code>374244356</code></a> — 리그모드 일일 보상 카드 상향</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 요일 경계(자정 ±1분) 시점 자동 진행</label></li><li><label><input type="checkbox"> 타임존 변경(여행/VPN) 시 포지션 정합성</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[2] 타이틀 홀더 모드 개선" id="issue-056" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[2] 타이틀 홀더 모드 개선</span>
+    <span class="issue-id"><a href="#issue-056">#056</a></span>
+    <span class="risk-reason">타이틀 홀더 직전 이슈 다발</span>
+  </div>
+  <h3 class="issue-title">주간 랭킹 보상 내 등급 티커 위치 / 로딩 팁 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>모드 개선과 함께 주간 랭킹 / 로딩 팁 UI 회귀</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-19923</code> — 각 모드 주간 랭킹 보상에서 내 등급 티커 노출 위치 어색</li><li><code>Conf 45575238</code> — 로딩 팁 개선 — TitleHolder Text_167 고정 출력</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/45558084" target="_blank"><code>45558084</code></a> — 타이틀 홀더 모드</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/386826933" target="_blank"><code>386826933</code></a> — 타이틀 홀더 모드 지표 (2026)</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 주간 랭킹 보상 내 등급 티커 위치</label></li><li><label><input type="checkbox"> 타이틀 홀더 로딩 시 Text_167 고정 출력 확인</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 과거 구장 3D관중 추가" id="issue-057" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 과거 구장 3D관중 추가</span>
+    <span class="issue-id"><a href="#issue-057">#057</a></span>
+    <span class="risk-reason">기존 시스템 확장</span>
+  </div>
+  <h3 class="issue-title">5개 클래식 구장(무등/마산/목동/한화생명/대구시민)에서 3D 관중 모드별 노출 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: 친선 모드와 히스토리 모드에서 5개 클래식 구장 선택 시 3D 관중 적용</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 240091362</code> — 구단별 유니폼 적용 구장 모드별 구분 — 히스토리 모드 X / 친선 모드 O</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/246386314" target="_blank"><code>246386314</code></a> — 과거 클래식 구장에 3D 관중 추가</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 친선 모드 5개 클래식 구장 선택 시 3D 관중 노출</label></li><li><label><input type="checkbox"> 히스토리 모드 5개 클래식 구장에서 3D 관중 노출 여부 (기획 분기 확인)</label></li><li><label><input type="checkbox"> 유니폼 적용 여부 — 기획 240091362에서 클래식 구장은 미정의</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 과거 구장 3D관중 추가" id="issue-058" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 과거 구장 3D관중 추가</span>
+    <span class="issue-id"><a href="#issue-058">#058</a></span>
+    <span class="risk-reason">기존 시스템 확장</span>
+  </div>
+  <h3 class="issue-title">클래식 구장 3D 관중 추가 후 그래픽 품질 '낮음' 모드 처리</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기존 최적화 정책(C2UCPB 45549012): 그래픽 품질 낮음에서 관중 메쉬 비활성화. 신규 5개 구장도 동일 적용</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 45549012</code> — [자료] 2019년도 컴프야 배경 최적화 — 그래픽 품질 낮음에서 모든 관중 메쉬 비활성화</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/246386314" target="_blank"><code>246386314</code></a> — 과거 클래식 구장에 3D 관중 추가</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 그래픽 품질 낮음에서 5개 클래식 구장 3D 관중 미노출</label></li><li><label><input type="checkbox"> 그래픽 품질 보통/높음에서 3D 관중 노출</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 과거 구장 3D관중 추가" id="issue-059" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 과거 구장 3D관중 추가</span>
+    <span class="issue-id"><a href="#issue-059">#059</a></span>
+    <span class="risk-reason">기존 시스템 확장</span>
+  </div>
+  <h3 class="issue-title">5개 구장 카메라 각도에서 3D 관중 일부 잘림 또는 그림자 어색</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기존 라이브 인천 야구장 등에서 3D 관중 적용 후 카메라 각도 어색 (C2UHEATNPB-7275 그림자 이슈와 동일 우려)</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UHEATNPB-7275</code> — 페이페이돔 루프 오픈 낮 경기 시 캐릭터 그림자 미노출</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/246386314" target="_blank"><code>246386314</code></a> — 과거 클래식 구장에 3D 관중 추가</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 다이나믹 카메라 각도에서 3D 관중 누락 없는지</label></li><li><label><input type="checkbox"> 5개 구장 각각의 주요 카메라 위치 검증</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 스카이박스 추가 (일몰 표현)" id="issue-060" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 스카이박스 추가 (일몰 표현)</span>
+    <span class="issue-id"><a href="#issue-060">#060</a></span>
+    <span class="risk-reason">시간 분기 로직</span>
+  </div>
+  <h3 class="issue-title">디바이스 시간 vs 게임 서버 시간 불일치 시 일몰 표현 잘못 적용</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: 디바이스 시간 기반 19~22시 단계 표현 — 게임 서버 시간과 다를 때</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20009</code> — 엠블럼 서버 시간 vs 홈런더비 서버 시간 불일치 시 미션 초기화</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/284868983" target="_blank"><code>284868983</code></a> — 일몰 표현 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 디바이스 시간 19시 정각/22시 정각 경계 검증</label></li><li><label><input type="checkbox"> 디바이스 시간 조작 케이스 (앱 플레이어 PC 시간)</label></li><li><label><input type="checkbox"> 타임존 변경(여행/VPN) 케이스</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 스카이박스 추가 (일몰 표현)" id="issue-061" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 스카이박스 추가 (일몰 표현)</span>
+    <span class="issue-id"><a href="#issue-061">#061</a></span>
+    <span class="risk-reason">신규 일몰 효과</span>
+  </div>
+  <h3 class="issue-title">주간 구장 vs 야간 구장 전환 시 일몰 효과 누락</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '주간 구장 스카이박스에 적용, 야간 구장에 일몰 19~22시 적용'</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 284868983</code> — 기획: Jamsil_D vs Jamsil_N 19시 야간 전환</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/284868983" target="_blank"><code>284868983</code></a> — 일몰 표현 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 19시 직전 경기 시작 → 도중 시간 변경</label></li><li><label><input type="checkbox"> 야간 구장 19~22시 단계별 라이팅 메쉬 + 스카이박스 알파</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 엠블럼 패스 개선" id="issue-062" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 엠블럼 패스 개선</span>
+    <span class="issue-id"><a href="#issue-062">#062</a></span>
+    <span class="risk-reason">엠블럼 패스 개선</span>
+  </div>
+  <h3 class="issue-title">롤링배너 진입 후 엠블럼 패스로 이동 — 다른 패키지 탭 직접 이동 회귀</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>C2UCPB-20158 패턴 — 롤링배너 터치 시 다른 패키지로 이동 정합성</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20158</code> — 롤링배너에서 다른 패키지 탭에 있는 상품 선택 시 이동 안 됨</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/366936485" target="_blank"><code>366936485</code></a> — 엠블럼 패스 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 엠블럼 패스 롤링배너 터치 → 엠블럼 패스 화면 직접 이동</label></li><li><label><input type="checkbox"> 다른 패키지 탭에서 엠블럼 패스 롤링배너 노출 시 동작</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 6월 패키지" id="issue-063" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 6월 패키지</span>
+    <span class="issue-id"><a href="#issue-063">#063</a></span>
+    <span class="risk-reason">직전 위시 영입 이슈</span>
+  </div>
+  <h3 class="issue-title">위시 선수 영입 패키지 직전 이슈 회귀 — 30일 만료/보유 티커/문구</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>위시 영입은 6월 패키지에 포함되지 않을 수 있으나 동일 패키지 시스템 영향 확인</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20264</code> — 위시 선수 영입 패키지 보유 중 티커 등급/보관함 무관</li><li><code>C2UCPB-20265</code> — 위시 영입 패키지 30일 경과 후 잔존</li><li><code>C2UCPB-20262</code> — 위시 영입 패키지 드리미 문구</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/356844355" target="_blank"><code>356844355</code></a> — 에픽 선수팩 특별 패키지</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/357171978" target="_blank"><code>357171978</code></a> — [완료] 에픽 선수팩 릴레이 패키지 (스텝업)</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/354091011" target="_blank"><code>354091011</code></a> — 팀전력 인텔리 패키지 개편_'26년 5월</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/353534125" target="_blank"><code>353534125</code></a> — 2026 인텔리 패키지 초기화 및 업데이트 프로세스</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 6월 위시 패키지 진행 여부 확인 후 동일 점검</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 6월 패키지" id="issue-064" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 6월 패키지</span>
+    <span class="issue-id"><a href="#issue-064">#064</a></span>
+    <span class="risk-reason">직전 11주년 이벤트 이슈</span>
+  </div>
+  <h3 class="issue-title">11주년 핵심 선수 영입 이벤트 패키지 동시 진행 시 에러</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>11주년 이벤트가 6월에 연장되거나 종료될 때 우편함 / 보상 충돌</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20178</code> — 11주년 핵심 선수 영입 이벤트 에픽 선수 확인권 오픈 시 네트워크 에러</li><li><code>C2UCPB-20176</code> — 11주년 핵심선수 영입 1단계 완료 보상에 국가대표 노출</li><li><code>C2UCPB-20175</code> — 11주년 핵심선수 영입 6일차 미션 보상 잘못 적혀있음</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/356844355" target="_blank"><code>356844355</code></a> — 에픽 선수팩 특별 패키지</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/357171978" target="_blank"><code>357171978</code></a> — [완료] 에픽 선수팩 릴레이 패키지 (스텝업)</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/354091011" target="_blank"><code>354091011</code></a> — 팀전력 인텔리 패키지 개편_'26년 5월</li><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/353534125" target="_blank"><code>353534125</code></a> — 2026 인텔리 패키지 초기화 및 업데이트 프로세스</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 11주년 이벤트 종료 후 잔존 우편함 정합성</label></li><li><label><input type="checkbox"> 11주년 패키지와 6월 패키지 동시 노출 시 우선순위</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 각종 상점 1회 한정 할인 추가" id="issue-065" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 각종 상점 1회 한정 할인 추가</span>
+    <span class="issue-id"><a href="#issue-065">#065</a></span>
+    <span class="risk-reason">직전 상점 네트워크 이슈</span>
+  </div>
+  <h3 class="issue-title">특정 계정에서 클럽 상점 진입 시 네트워크 에러 — 할인 데이터 추가 후 회귀</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>C2UCPB-20275 동일 패턴 — 할인 데이터 추가로 데이터 크기 증가 시 재발 우려</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20275</code> — 특정 계정에서 클럽 상점 터치 시 네트워크 접속 불가 팝업</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/380703639" target="_blank"><code>380703639</code></a> — 콘텐츠 상점 1회 한정 할인 추가</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 할인 데이터 적용 후 클럽 상점 진입 부하 검증</label></li><li><label><input type="checkbox"> 특정 계정 데이터 크기 큰 케이스</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 각종 상점 1회 한정 할인 추가" id="issue-066" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 각종 상점 1회 한정 할인 추가</span>
+    <span class="issue-id"><a href="#issue-066">#066</a></span>
+    <span class="risk-reason">9개 상점 데이터 신규</span>
+  </div>
+  <h3 class="issue-title">상점별 할인 가격 정확성 — 우정 20%/랭킹 50%·20%/홈런 20%/클럽 25%/판타지 20%/히스토리 20%/타홀 25%·20%</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>각 상점별로 다른 할인율 적용 — 기획 명시된 8개 가격 점검</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 380703639</code> — 기획: 각 상점별 할인율/가격 명시</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/380703639" target="_blank"><code>380703639</code></a> — 콘텐츠 상점 1회 한정 할인 추가</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 우정 고유능력 변경권 20% (20000→16000 우정포인트)</label></li><li><label><input type="checkbox"> 랭킹 초월돌파 활성권 50% (250→125 랭킹포인트), 코치 특별 계약서 20% (2000→1600)</label></li><li><label><input type="checkbox"> 홈런 시그니처 계약서 20% (8000→6400), 고유능력 추가 강화권 20% (8000→6400)</label></li><li><label><input type="checkbox"> 클럽 고유능력 추가 강화권 25% (1500→1125 클럽포인트)</label></li><li><label><input type="checkbox"> 판타지 등급 증가량 재설정권 20% (5600→4480)</label></li><li><label><input type="checkbox"> 히스토리 플래티넘 선수 뽑기권 20% (200→160)</label></li><li><label><input type="checkbox"> 타홀 강화등급 보전권 25% (15000→11250 TH코인), 선택 변경권 20% (12000→9600)</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 대전/스페셜/상점 버튼 이미지 교체" id="issue-067" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 대전/스페셜/상점 버튼 이미지 교체</span>
+    <span class="issue-id"><a href="#issue-067">#067</a></span>
+    <span class="risk-reason">단순 이미지 교체</span>
+  </div>
+  <h3 class="issue-title">이미지 ID 2221828(박동원)/2316320(문동주)/2292614(올스타) 교체 후 잘림 / 색상 어색</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '박동원 vs 문동주 구도, LG와 한화 시그니처 색 섞음, 올스타전 컨셉'</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 246677868</code> — 기획: 박동원 사진 2221828, 문동주 사진 2316320, 올스타 2292614</li><li><code>C2UCPB-19907</code> — 핫딜 상점 롤링 배너의 이미지에 이전 버전의 아이템과 kbo로고 노출</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/246677868" target="_blank"><code>246677868</code></a> — 대전/스페셜/상점 버튼 이미지 교체</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 대전 모드 버튼 박동원 vs 문동주 구도 확인</label></li><li><label><input type="checkbox"> 스페셜 모드 올스타 컨셉 이미지 확인</label></li><li><label><input type="checkbox"> 상점 메뉴 팀관리 스타일 하위 메뉴별 아이콘</label></li><li><label><input type="checkbox"> 각 기종/해상도에서 잘림 없는지</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="mid" data-card="[3] 대전/스페셜/상점 버튼 이미지 교체" id="issue-068" style="--risk-color: #FFA726; --risk-bg: #FFF8E5;">
+  <div class="issue-head">
+    <span class="risk-badge">🟠 중간</span>
+    <span class="card-tag">[3] 대전/스페셜/상점 버튼 이미지 교체</span>
+    <span class="issue-id"><a href="#issue-068">#068</a></span>
+    <span class="risk-reason">직전 상점 이슈</span>
+  </div>
+  <h3 class="issue-title">상점 진입 / 패키지 배너 미노출 회귀</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>이미지 교체와 함께 패키지 배너 / 프로모션 탭 미노출 직전 이슈가 재발</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>C2UCPB-20124</code> — 상점 메뉴 진입 시 레전드 스카우트권/DIY/선택 패키지 대배너 미노출</li><li><code>C2UCPB-20070</code> — 상점 프로모션 탭 2021~2026 타자팩 미노출</li><li><code>C2UCPB-20065</code> — 판타지 상점 바로가기 불가</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/246677868" target="_blank"><code>246677868</code></a> — 대전/스페셜/상점 버튼 이미지 교체</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 상점 메뉴 진입 후 대배너 노출</label></li><li><label><input type="checkbox"> 프로모션 탭 모든 카드팩 노출</label></li><li><label><input type="checkbox"> 상단 재화바 바로가기 동작</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="low" data-card="[3] 팀 채팅 채널 신규 생성" id="issue-069" style="--risk-color: #66BB6A; --risk-bg: #E8F5E9;">
+  <div class="issue-head">
+    <span class="risk-badge">🟢 낮음</span>
+    <span class="card-tag">[3] 팀 채팅 채널 신규 생성</span>
+    <span class="issue-id"><a href="#issue-069">#069</a></span>
+    <span class="risk-reason">9개 채널 신규</span>
+  </div>
+  <h3 class="issue-title">채널 유지 주간 정책(월요일 00:00 ~ 일요일 23:59) 경계 동작</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '채팅 채널을 월요일 00:00 ~ 일요일 23:59까지 각 계정별로 유지'</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 365004351</code> — 기획: 채널 유지 정책</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/365004351" target="_blank"><code>365004351</code></a> — 팀 채팅 채널 신규 생성</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 일요일 23:59 → 월요일 00:00 경계에서 채널 변경</label></li><li><label><input type="checkbox"> 주중 게임 미접속 후 재접속 시 채널 유지</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="low" data-card="[3] 스카이박스 추가 (일몰 표현)" id="issue-070" style="--risk-color: #66BB6A; --risk-bg: #E8F5E9;">
+  <div class="issue-head">
+    <span class="risk-badge">🟢 낮음</span>
+    <span class="card-tag">[3] 스카이박스 추가 (일몰 표현)</span>
+    <span class="issue-id"><a href="#issue-070">#070</a></span>
+    <span class="risk-reason">신규 일몰 효과</span>
+  </div>
+  <h3 class="issue-title">맑은 날씨만 적용 — 흐림/우천 케이스 일몰 미적용 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: '맑은 날씨에만 적용' — 흐림 일 때 어색하지 않은지</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 284868983</code> — 기획: 일몰 포함 여부 - 맑은 날씨에만 적용</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/284868983" target="_blank"><code>284868983</code></a> — 일몰 표현 개선</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 맑음 / 흐림 / 우천 날씨에서 19~22시 시간대 확인</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="low" data-card="[3] 게임 연출용 타임라인 애셋 옵션 점검" id="issue-071" style="--risk-color: #66BB6A; --risk-bg: #E8F5E9;">
+  <div class="issue-head">
+    <span class="risk-badge">🟢 낮음</span>
+    <span class="card-tag">[3] 게임 연출용 타임라인 애셋 옵션 점검</span>
+    <span class="issue-id"><a href="#issue-071">#071</a></span>
+    <span class="risk-reason">내부 작업</span>
+  </div>
+  <h3 class="issue-title">TrackOffset Auto → Apply Transform Offsets 변경 후 인게임 연출 회귀</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획상 'AnimationClip이 루트 이동 고정 사용 중' — 옵션 변경 후 루트 모션 계산 누락 시 카메라/캐릭터 위치 오류</p>
+    </div>
+    
+    
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 선수 등장 연출 카메라 위치 회귀 검증 (C2UCPB-20054 박한이 헬멧 패턴)</label></li><li><label><input type="checkbox"> 주요 인게임 연출(투수 등장/타자 등장/홈런/병살) 검증</label></li><li><label><input type="checkbox"> 다이나믹 카메라 정상 동작</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="low" data-card="[3] 그라운드 잔디 텍스쳐 교체" id="issue-072" style="--risk-color: #66BB6A; --risk-bg: #E8F5E9;">
+  <div class="issue-head">
+    <span class="risk-badge">🟢 낮음</span>
+    <span class="card-tag">[3] 그라운드 잔디 텍스쳐 교체</span>
+    <span class="issue-id"><a href="#issue-072">#072</a></span>
+    <span class="risk-reason">텍스처 변경</span>
+  </div>
+  <h3 class="issue-title">잔디/흙 텍스처 교체 후 일부 구장에서 깨짐 또는 라이트맵 불일치</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획: 잔디 회전은 미적용, 텍스처만 교체. 9개 구장 + 클래식 5개 구장 모두 점검</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 45548480</code> — [가이드] 그라운드 개선 및 최적화 — 잔디/흙 라이트맵</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/246426139" target="_blank"><code>246426139</code></a> — 그라운드 잔디 / 흙 텍스처 교체</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 9개 메인 구장 잔디/흙 텍스처 검증</label></li><li><label><input type="checkbox"> 5개 클래식 구장 함께 검증</label></li><li><label><input type="checkbox"> 라이트맵 자연스러움 / 매트리얼 통합 정상</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="low" data-card="[3] 일반 선수팩류 뒤집기 연출 삭제" id="issue-073" style="--risk-color: #66BB6A; --risk-bg: #E8F5E9;">
+  <div class="issue-head">
+    <span class="risk-badge">🟢 낮음</span>
+    <span class="card-tag">[3] 일반 선수팩류 뒤집기 연출 삭제</span>
+    <span class="issue-id"><a href="#issue-073">#073</a></span>
+    <span class="risk-reason">단순 연출 제거</span>
+  </div>
+  <h3 class="issue-title">삭제 대상 외 팩(레어/노멀 선수팩 등)이 함께 삭제됨</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>기획상 44000/44001/44002 3종만 대상이나 인접 item id의 연출이 영향 받음</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 45550859</code> — 카드팩 개봉 애니메이션 개선 — 뒤집기 없는 10개 개봉 리스트</li><li><code>Conf 31171224</code> — 선수팩 — 일반 팩 리스트 Logic_Type=1</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/372316720" target="_blank"><code>372316720</code></a> — 일반 선수팩류 뒤집기 연출 제거</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 일반 선수팩 44000 / 일반 타자팩 44001 / 일반 투수팩 44002 즉시 결과 노출</label></li><li><label><input type="checkbox"> 노멀 선수팩 40000 / 레어 선수팩 40001 기존 연출 유지 확인</label></li><li><label><input type="checkbox"> 10개 개봉 / 1개 개봉 모두 정상</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="low" data-card="[3] 일반 선수팩류 뒤집기 연출 삭제" id="issue-074" style="--risk-color: #66BB6A; --risk-bg: #E8F5E9;">
+  <div class="issue-head">
+    <span class="risk-badge">🟢 낮음</span>
+    <span class="card-tag">[3] 일반 선수팩류 뒤집기 연출 삭제</span>
+    <span class="issue-id"><a href="#issue-074">#074</a></span>
+    <span class="risk-reason">단순 연출 제거</span>
+  </div>
+  <h3 class="issue-title">스카우트/조합 등 다른 진입 경로에서 일반팩 결과 화면 동작 어색</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>스페셜 상점 / 우정팩 등 일반팩이 등장하는 다른 경로에서 결과 노출 어색</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 45550859</code> — 선수뽑기 — 일반 선수팩/타자팩/투수팩 해당</li></ul>
+        </div>
+    
+        <div class="block conf">
+          <strong class="block-label">기획서</strong>
+          <ul><li><a href="https://com2us.atlassian.net/wiki/spaces/CHEAT/pages/372316720" target="_blank"><code>372316720</code></a> — 일반 선수팩류 뒤집기 연출 제거</li></ul>
+        </div>
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 선수뽑기 / 스페셜 상점 / 우정팩에서 일반팩 획득 후 사용</label></li></ul>
+    </div>
+  </div>
+</article>
+
+<article class="issue" data-risk="low" data-card="[3] 하드/일반 볼 수급처 증대" id="issue-075" style="--risk-color: #66BB6A; --risk-bg: #E8F5E9;">
+  <div class="issue-head">
+    <span class="risk-badge">🟢 낮음</span>
+    <span class="card-tag">[3] 하드/일반 볼 수급처 증대</span>
+    <span class="issue-id"><a href="#issue-075">#075</a></span>
+    <span class="risk-reason">데이터 변경</span>
+  </div>
+  <h3 class="issue-title">볼 수급처 증대 적용 후 일일 최대 충전량 / 알림 기능 정합성</h3>
+  <div class="issue-body">
+    <div class="block scenario">
+      <strong class="block-label">재현 시나리오</strong>
+      <p>신규 수급처가 추가되면 일일 충전 최대치 초과 케이스 검증</p>
+    </div>
+    
+        <div class="block evidence">
+          <strong class="block-label">근거</strong>
+          <ul><li><code>Conf 45588392</code> — 볼 보유량 알림 기능 — 리그 일반 볼/하드 볼</li></ul>
+        </div>
+    
+    <div class="block verify-points">
+      <strong class="block-label">검증 포인트</strong>
+      <ul class="check-list"><li><label><input type="checkbox"> 수급처 증대 후 볼 최대 충전 케이스</label></li><li><label><input type="checkbox"> 볼 보유량 알림 기능 정상 동작</label></li></ul>
+    </div>
+  </div>
+</article>
+</section>
+
+<div class="empty-msg" id="emptyMsg" style="display:none;">선택한 필터에 해당하는 이슈가 없습니다.</div>
+
+<footer class="main">
+  <p>📋 생성: Claude · 6월 (12.3.0) 릴리즈 카드 19개 분석 기반 · 인쇄 시 색상 보존</p>
+  <p>💡 사용 팁: 좌측 위험도 색상 막대로 우선순위 식별 · 위험도/카드 필터로 작업 범위 좁히기 · 검증 포인트는 체크박스로 진행 관리 · 이슈 #ID 클릭 시 URL 복사 가능</p>
+</footer>
+
+</div>
+
+<script>
+(function() {
+  let currentRisk = 'all';
+  let currentCard = 'all';
+  const issues = document.querySelectorAll('.issue');
+  const emptyMsg = document.getElementById('emptyMsg');
+
+  function applyFilter() {
+    let visible = 0;
+    issues.forEach(el => {
+      const riskMatch = (currentRisk === 'all') || (el.dataset.risk === currentRisk);
+      const cardMatch = (currentCard === 'all') || (el.dataset.card === currentCard);
+      if (riskMatch && cardMatch) {
+        el.classList.remove('hidden');
+        visible++;
+      } else {
+        el.classList.add('hidden');
+      }
+    });
+    emptyMsg.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentRisk = btn.dataset.filter;
+      applyFilter();
+    });
+  });
+
+  document.getElementById('cardFilter').addEventListener('change', e => {
+    currentCard = e.target.value;
+    applyFilter();
+  });
+})();
+</script>
+
+</body>
+</html>
